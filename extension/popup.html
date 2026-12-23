@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LaunchPad</title>
+  <style>
+    body { width: 270px; margin: 0; padding: 16px; font: 14px/1.5 system-ui, sans-serif; color: #1f2328; background: #fff; }
+    h1 { margin: 0 0 4px; font-size: 16px; }
+    p { margin: 0 0 12px; }
+    #server, #message { font-size: 13px; color: #59636e; }
+    #repo { font-weight: 600; overflow-wrap: anywhere; }
+    button { width: 100%; height: 34px; border-radius: 6px; font: inherit; }
+    button { border: 0; background: #5b3fd6; color: #fff; font-weight: 500; cursor: pointer; }
+    button:hover { background: #4a31b8; }
+    button.plain { margin-top: 8px; border: 1px solid #c4ccd4; background: #fff; color: inherit; }
+    button.plain:hover { background: #f1f3f5; }
+    button.danger { background: #b42318; }
+    button.danger:hover { background: #8f1c13; }
+    label { display: block; margin-bottom: 4px; font-weight: 500; }
+    input { width: 100%; height: 34px; box-sizing: border-box; margin-bottom: 8px; padding: 0 10px; border: 1px solid #8a94a0; border-radius: 6px; font: inherit; }
+    #owner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #d9dee3; font-size: 13px; color: #59636e; }
+    #owner button { width: auto; padding: 0 10px; margin: 0; }
+    [hidden] { display: none !important; }
+    #message { margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>LaunchPad</h1>
+  <p id="server" aria-live="polite">Checking the server…</p>
+
+  <form id="setup" hidden>
+    <label for="username">Your GitHub username</label>
+    <input id="username" autocomplete="off" spellcheck="false" required maxlength="39"
+      pattern="[A-Za-z0-9][A-Za-z0-9\-]*" title="Letters, numbers and hyphens only">
+    <button type="submit">Save</button>
+  </form>
+
+  <section id="main" hidden>
+    <p id="repo"></p>
+    <div id="actions" hidden>
+      <button id="deploy" type="button">Deploy</button>
+      <button id="open" class="plain" type="button" hidden>Open app</button>
+      <button id="delete" class="plain" type="button" hidden>Delete app</button>
+      <div id="confirm" hidden>
+        <p id="question"></p>
+        <button id="yes" class="danger" type="button">Yes, delete it</button>
+        <button id="no" class="plain" type="button">Keep it</button>
+      </div>
+    </div>
+    <p id="message" aria-live="polite"></p>
+    <div id="owner"><span></span><button id="change" class="plain" type="button">Change</button></div>
+  </section>
+
+  <script src="repo.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

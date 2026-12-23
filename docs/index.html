@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaunchPad</title>
+<meta name="description" content="LaunchPad is a free browser extension that adds a Deploy button to your GitHub repos and runs them on your own Azure account.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04080b;--panel:#0b1013;--ink:#f6f3f0;--mute:#a3a5a7;--line:#22282c;--hot:#f26a1b;--amber:#ffb163;--ember:#3a1a0a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2{font-weight:500;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:21px;font-weight:500;line-height:1.25}
+p{color:var(--mute);text-wrap:pretty}a{color:var(--amber)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 20px;border-radius:13px;border:1px solid #4a2a18;background:#1c130e;color:var(--ink);font:500 16px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:#2b1a10}
+.btn.go{color:#1c0a02;font-weight:600;border-color:#ff9a56;background:radial-gradient(70% 120% at 50% 110%,#ffc08c,transparent),#f57a2c;box-shadow:0 0 26px #f26a1b66}
+.btn.go:hover{box-shadow:0 0 44px #f26a1baa}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.card{position:relative;border:1px solid #2b211b;border-radius:22px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,130%),#f26a1b2e,transparent 70%),var(--panel);box-shadow:inset 0 0 34px #f26a1b1f;overflow:hidden}
+.js .rise{opacity:.3;transform:translateY(38px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}.js .rise.in{opacity:1;transform:none}
+#cursor{position:fixed;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#f26a1b30,transparent 65%);pointer-events:none;z-index:4;opacity:0;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cursor" aria-hidden="true"></div>
+
+<style>
+header{position:fixed;inset:0 0 auto;z-index:10;background:#04080bb8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-size:21px;font-weight:600;letter-spacing:-.02em;min-height:44px}
+nav{display:flex;gap:6px}nav a{color:var(--mute);text-decoration:none;font-size:16px;padding:10px 14px}nav a:hover{color:var(--ink)}
+@media(max-width:820px){nav{display:none}}
+</style>
+<header><div class="wrap">
+<a class="logo" href="#top"><svg width="38" height="38" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="lgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb566"/><stop offset=".5" stop-color="#f8701e"/><stop offset="1" stop-color="#d8420c"/></linearGradient><linearGradient id="lgw" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#fffaf5"/><stop offset=".5" stop-color="#d9d0c9"/></linearGradient><radialGradient id="lgb" cx=".5" cy="1.050" r=".9"><stop offset="0" stop-color="#4a1d08"/><stop offset=".7" stop-color="#0b0c0e"/></radialGradient><linearGradient id="lgt" gradientUnits="userSpaceOnUse" x1="20" y1="104" x2="92" y2="30"><stop offset="0" stop-color="#8e2413"/><stop offset=".45" stop-color="#f2601a"/><stop offset="1" stop-color="#ffc98a"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#lgb)"/><g fill="#ffe2c4"><circle cx="30" cy="34" r="3.6"/><circle cx="54" cy="20" r="2.4"/><circle cx="18" cy="62" r="2.4"/><circle cx="108" cy="84" r="3.6"/><circle cx="86" cy="110" r="2.4"/><circle cx="110" cy="60" r="2"/></g><g transform="rotate(32 64 66)"><path d="M51 74h26C75 98 71 114 64 128C57 114 53 98 51 74z" fill="url(#lgo)"/><g transform="translate(64 53) scale(.94)"><path d="M0-42C15-25 19-7 19 7c0 10-2 17-5 23h-28c-3-6-5-13-5-23 0-14 4-32 19-49zM-17 2-34 21v18l19-9zM17 2 34 21v18l-19-9z" fill="none" stroke="#0d0c0d" stroke-width="5" stroke-linejoin="round"/><path d="M-17 2-34 21v18l19-9zM17 2 34 21v18l-19-9z" fill="url(#lgo)"/><path d="M0-42C15-25 19-7 19 7c0 10-2 17-5 23h-28c-3-6-5-13-5-23 0-14 4-32 19-49z" fill="url(#lgw)"/><circle cy="-5" r="8.500" fill="#0d0c0d"/></g></g></svg>LaunchPad</a>
+<nav aria-label="Main"><a href="#try">Try it</a><a href="#why">Features</a><a href="#how">How it works</a><a href="#setup">Set up</a><a href="#questions">Questions</a></nav>
+<a class="btn go" href="#download">Download</a>
+</div></header>
+
+<main id="top">
+<style>
+.hero{position:relative;padding-top:clamp(128px,17vh,180px);text-align:center;overflow:clip}
+.beam{position:absolute;top:-180px;left:-60px;width:150px;height:620px;border-radius:40px;background:linear-gradient(#ffffff12,transparent);transform:rotate(-28deg)}.beam+.beam{left:170px;height:480px;width:210px}
+.hero h1{font-size:clamp(42px,6.7vw,78px);max-width:15ch;margin:0 auto 22px}
+.hero .lead{font-size:clamp(17px,1.7vw,20px);max-width:33em;margin:0 auto 30px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hero small{display:block;margin-top:16px;color:var(--mute);font-size:15px}
+.sky{position:relative;height:clamp(230px,31vw,400px);margin-top:34px}
+.orbit,.core{position:absolute;left:50%;top:44px;width:clamp(560px,82vw,1080px);aspect-ratio:1;border-radius:50%;translate:-50% 0}
+.core{background:radial-gradient(circle at 50% 24%,#8a3a0c,#3a1705 22%,#04080b 48%);scale:.79}
+.rim{position:absolute;inset:0;border-radius:50%;border:1px solid #ffffff26}.rim.b{inset:10.500%;border-color:#ffffff1c}
+.orbit{rotate:var(--a,20deg)}
+.fly{position:absolute;inset:0;animation:fly 2.8s cubic-bezier(.16,.8,.3,1) backwards}
+@keyframes fly{from{rotate:-105deg}}
+.trail,.halo::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 215deg,#38434a88 250deg,#8e2413 292deg,#e8541a 322deg,#ffa348 343deg,#ffd9a8 352deg,transparent 360deg);-webkit-mask:radial-gradient(closest-side,transparent 79%,#000 79.400% 99.600%,transparent);mask:radial-gradient(closest-side,transparent 79%,#000 79.400% 99.600%,transparent)}
+.halo{position:absolute;inset:-2%;filter:blur(24px);opacity:.8}
+.ship{position:absolute;left:50%;top:5.200%;width:22%;translate:-50% -50%}
+</style>
+<section class="hero">
+<i class="beam" aria-hidden="true"></i><i class="beam" aria-hidden="true"></i>
+<div class="wrap">
+<h1>A Deploy button for your GitHub repos</h1>
+<p class="lead">LaunchPad is a browser extension that runs your repo on Azure. Click once, and get a link you can share.</p>
+<div class="acts"><a class="btn" href="#try">Try the button</a><a class="btn go" href="#download">Download LaunchPad</a></div>
+<small>Free, for Chrome, Edge and Brave. You need your own Azure account.</small>
+</div>
+<div class="sky" aria-hidden="true">
+<div class="core"></div>
+<div class="orbit" id="orbit"><i class="rim"></i><i class="rim b"></i><div class="fly"><i class="halo"></i><i class="trail"></i>
+<svg class="ship" viewBox="-100 0 240 70"><defs><linearGradient id="jet"><stop offset="0" stop-color="#ffd9a8" stop-opacity="0"/><stop offset=".6" stop-color="#ffe2bd" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#d9d5d2"/><stop offset="1" stop-color="#7d7774"/></linearGradient></defs>
+<path d="M24 28C-20 22-60 10-100 4v62c40-6 80-18 124-24z" fill="url(#jet)"/><path d="M34 24 14 6h24l22 15zM34 46 14 64h24l22-15z" fill="#d44a12"/><path d="M34 46 14 64h24l22-15z" fill="#8e2a0c"/><path d="M22 27h12v16H22z" fill="#4b4745"/><path d="M32 19h52c24 0 42 9 52 16-10 7-28 16-52 16H32z" fill="url(#hull)"/><path d="M106 22.500c13 3.500 23 8.500 30 12.500-7 4-17 9-30 12.500 4-8 4-17 0-25z" fill="#f26a1b"/><circle cx="82" cy="35" r="8" fill="#10181d" stroke="#8d8784" stroke-width="3"/><path d="M78 32a6 6 0 0 1 5-3" stroke="#ffb163" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+</div></div></div>
+</section>
+
+<style>
+.stage{position:relative;z-index:2;margin-top:-70px;perspective:1500px;scroll-margin-top:92px}
+.win{padding:clamp(6px,.8vw,10px);border-radius:20px;background:#12181c;border:1px solid #2c353b;transform:rotateX(calc(var(--t,0)*20deg)) scale(calc(1 - var(--t,0)*.06));transform-origin:50% 0;box-shadow:0 30px 90px #000c}
+.in1{border-radius:13px;background:#060b0e;overflow:hidden}
+.bar{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);color:var(--mute);font-size:15px}.bar i{flex:none;width:11px;height:11px;border-radius:50%;background:#2d363c;margin-right:-6px}.bar span{margin-left:10px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:clamp(18px,3vw,34px) clamp(16px,3.4vw,40px) 20px}
+.top b{font-size:clamp(20px,2.4vw,28px);font-weight:500}
+#deploy{min-width:142px}#deploy[aria-disabled=true]{cursor:progress;filter:saturate(.5) brightness(.8)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;padding:0 clamp(16px,3.4vw,40px) clamp(18px,3.4vw,40px)}
+.two .card{border-radius:14px;padding:8px 20px 16px}
+.files li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);font:15px 'JetBrains Mono',monospace}.files li:last-child{border:0}.files span{font:15px Figtree,sans-serif;color:var(--mute);text-align:right}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.steps i{width:26px;height:26px;border-radius:50%;border:2px solid #3b454c;display:grid;place-items:center;font:600 14px Figtree,sans-serif;color:#1c0a02}
+.steps .now{color:var(--ink)}.steps .now i{border-color:var(--hot);border-right-color:transparent;animation:spin 1s linear infinite}@keyframes spin{to{rotate:1turn}}
+.steps .ok{color:var(--ink)}.steps .ok i{background:var(--hot);border-color:var(--hot)}.steps .ok i::after{content:"✓"}
+.steps span{font-size:15px}
+#note{padding-top:16px;min-height:66px;color:var(--ink)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.stage{margin-top:-50px}}
+</style>
+<section class="wrap stage" id="try" aria-label="Demo">
+<div class="win" id="win"><div class="in1">
+<div class="bar"><i></i><i></i><i></i><span>A demo repo page. Nothing is really deployed.</span></div>
+<div class="top"><b>you / my-first-app</b><button class="btn go" id="deploy" type="button">Deploy</button></div>
+<div class="two">
+<ul class="card files"><li>app.py<span>the app</span></li><li>Dockerfile<span>how to run it</span></li><li>build.yml<span>builds each push</span></li><li>README.md<span>notes</span></li></ul>
+<div class="card"><ol class="steps" id="steps"><li><i></i>Find the newest build<span></span></li><li><i></i>Start it on Azure<span></span></li><li><i></i>Get the live link<span></span></li></ol><p id="note" aria-live="polite">Click Deploy to see what happens.</p></div>
+</div></div></div>
+</section>
+
+<style>
+.belt{margin-top:76px;text-align:center}.belt p{margin-bottom:22px}
+.mask{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 15% 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15% 85%,transparent)}
+.run{display:flex;width:max-content;animation:run 34s linear infinite}.run span{padding:0 34px;font-size:25px;font-weight:600;color:#747b80;white-space:nowrap}@keyframes run{to{transform:translateX(-50%)}}
+</style>
+<section class="belt"><p>Works with tools you already use</p><div class="mask"><div class="run" id="run"></div></div></section>
+
+<style>
+.sec{padding-top:clamp(84px,11vw,140px)}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:clamp(64px,8vw,100px)}
+.bento .card{padding:28px;min-height:330px}.bento p{margin-top:8px}
+.rows{position:absolute;left:28px;right:-60px;bottom:22px;display:grid;gap:10px;font-size:15px}
+.rows div{display:flex;gap:12px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:#10161a;white-space:nowrap;color:var(--mute)}
+.rows div:first-child{background:#f57a2c;border-color:#ff9a56;color:#1c0a02;font-weight:600;box-shadow:0 0 30px #f26a1b66}.rows code{font:inherit;font-family:'JetBrains Mono',monospace;font-size:14px}
+.day{position:absolute;inset:auto 28px 24px}.day div{display:flex;align-items:flex-end;gap:4px;height:96px;border-bottom:1px solid #3b454c}.day i{flex:1;background:#f79b5e;border-radius:3px 3px 0 0}.day i.z{height:3px!important;background:#3b454c}.day p{display:flex;justify-content:space-between;font-size:14px}
+.tall{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;justify-content:flex-end}
+.tall svg{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 158px)}
+.flame{transform-origin:150px 196px;animation:fl .5s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleX(.93)}}
+.wide{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
+.path{display:grid;gap:0}.path li{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid #30383d;border-radius:13px;background:#10161a}.path li+li{margin-top:30px;position:relative}.path li+li::before{content:"";position:absolute;left:34px;top:-31px;height:30px;border-left:2px dashed var(--hot)}
+.path li.me{border-color:var(--hot);box-shadow:0 0 30px #f26a1b44;background:#24130a}.path small{display:block;font-size:14px;color:var(--mute);line-height:1.35}.path svg{flex:none}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tall{grid-column:1/3;grid-row:auto;min-height:480px!important}}
+@media(max-width:620px){.bento{grid-template-columns:minmax(0,1fr)}.tall,.wide{grid-column:1}.wide{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap bento" id="why">
+<article class="card rise"><h3>Every push gets built</h3><p>GitHub Actions builds your code and checks that it runs.</p><div class="rows" aria-hidden="true"><div><code>b1f4b8b</code>Change the heading</div><div><code>7c20e1d</code>Add a Dockerfile</div><div><code>03ae95f</code>First version</div></div></article>
+<article class="card rise"><h3>It sleeps when nobody visits</h3><p>Idle apps switch off, which keeps your costs down.</p><div class="day" aria-hidden="true"><div id="day"></div><p><span>Visits</span><span>Asleep in between</span></p></div></article>
+<article class="card tall rise"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2bd"/><stop offset=".18" stop-color="#ff9d4d"/><stop offset=".6" stop-color="#e8541a"/><stop offset="1" stop-color="#e8541a" stop-opacity="0"/></linearGradient></defs>
+<g fill="#fff"><circle cx="40" cy="60" r="1.500"/><circle cx="246" cy="42" r="2"/><circle cx="262" cy="150" r="1.300"/><circle cx="66" cy="170" r="1.800"/><circle cx="92" cy="28" r="1.200"/></g>
+<g class="flame"><path d="M134 194h32c4 70 44 120 84 206H50c40-86 80-136 84-206z" fill="url(#fl)"/><path d="M142 194h16c2 70 14 130 26 206h-68c12-76 24-136 26-206z" fill="url(#fl)" opacity=".6"/></g>
+<path d="M128 140l-24 34v26l28-14zM172 140l24 34v26l-28-14z" fill="#d44a12"/><path d="M172 140l24 34v26l-28-14z" fill="#8e2a0c"/><path d="M136 184h28v12h-28z" fill="#4b4745"/><path d="M150 46c20 24 26 52 26 82 0 24-4 44-8 58h-36c-4-14-8-34-8-58 0-30 6-58 26-82z" fill="#f1eeec"/><path d="M150 46c20 24 26 52 26 82 0 24-4 44-8 58h-18z" fill="#b5aeaa"/><path d="M150 46c9 11 15 23 19 36h-38c4-13 10-25 19-36z" fill="#f26a1b"/><circle cx="150" cy="116" r="12" fill="#10181d" stroke="#7d7774" stroke-width="4"/></svg>
+<h3>One click to go live</h3><p>LaunchPad finds your newest build and starts it. The button turns into your link, and tells you when there's an update to deploy.</p></article>
+<article class="card wide rise"><div><h3>Your Azure access stays with you</h3><p>A small server on your computer talks to Azure using your own sign-in. The extension never sees it.</p></div>
+<ol class="path"><li><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#f6f3f0" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="22" height="18" rx="3"/><path d="M2 10h22"/></svg><span>Browser extension<small>Adds the button</small></span></li><li class="me"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#ffb163" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="18" height="13" rx="2"/><path d="M1 22h24"/></svg><span>Your computer<small>Holds your Azure sign-in</small></span></li><li><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#f6f3f0" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 21a5 5 0 0 1-.6-10A7 7 0 0 1 20 11.500 4.800 4.800 0 0 1 19.500 21z"/></svg><span>Your Azure account<small>Runs the app</small></span></li></ol></article>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,84px);align-items:center}
+.how h2+p{margin:18px 0 26px}.ticks{display:grid;gap:14px;margin-top:28px}.ticks li{display:flex;gap:13px;color:var(--mute)}.ticks li::before{content:"✓";flex:none;width:25px;height:25px;border-radius:7px;background:#e56a22;color:#1c0a02;font-weight:600;display:grid;place-items:center;font-size:15px}
+.stack{padding:clamp(18px,3vw,34px);display:grid;gap:14px;min-height:480px;align-content:start}
+.stack::after{content:"";position:absolute;width:470px;height:470px;border-radius:50%;right:-190px;bottom:-250px;background:radial-gradient(circle,#ffc08c,#e8541a 26%,#5a1f08 52%,transparent 68%);opacity:.7}
+.stack li{position:relative;z-index:1;display:flex;gap:18px;align-items:center;padding:20px;border:1px solid #30383d;border-radius:15px;background:#0f1519f2}
+.stack b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 100%,#ffb37a,#f26a1b 70%);box-shadow:0 0 26px #f26a1b66}.stack p{font-size:16px}
+@media(max-width:860px){.how{grid-template-columns:minmax(0,1fr)}.stack{min-height:0;padding-bottom:70px}}
+.shot{grid-column:1/-1;margin:0}.shot .win{transform:none;box-shadow:0 0 70px #f26a1b33}.shot .pic{position:relative;background:#0d1117}.shot img{display:block;width:100%;height:auto}
+.shot .ring{position:absolute;left:78.37%;top:0.86%;width:8.81%;height:15.45%;border:3px solid var(--hot);border-radius:12px;box-shadow:0 0 28px #f26a1b,inset 0 0 12px #f26a1b88}
+.shot figcaption{margin-top:16px;text-align:center;color:var(--mute)}
+@media(max-width:860px){.shot img{aspect-ratio:4/3;object-fit:cover;object-position:100% 0}.shot .ring{display:none}.shot .bar span{overflow-wrap:anywhere}}
+</style>
+<section class="wrap sec how" id="how">
+<div class="rise"><h2>From a push to a live link</h2><p>Keep working the way you do now. LaunchPad adds one button to a page you already have open.</p><a class="btn" href="#setup">See the setup steps</a>
+<ul class="ticks"><li>Works on public repos from your own account.</li><li>Needs one Dockerfile in the main folder.</li><li>Live apps stay online after you close your laptop.</li><li>Finished with an app? Delete it from Azure in two clicks.</li></ul></div>
+<ol class="card stack rise">
+<li><b><svg width="24" height="24" fill="none" stroke="#1c0a02" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></b><div><h3>You push your code</h3><p>GitHub builds it into a container and stores the result.</p></div></li>
+<li><b><svg width="24" height="24" fill="none" stroke="#1c0a02" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></b><div><h3>You click Deploy</h3><p>Your newest build starts on your Azure account.</p></div></li>
+<li><b><svg width="24" height="24" fill="none" stroke="#1c0a02" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 18 6M10 6h8v8"/></svg></b><div><h3>You open the app</h3><p>Send the link to anyone. It wakes up when they visit.</p></div></li>
+</ol>
+<figure class="shot rise"><div class="win"><div class="in1"><div class="bar"><i></i><i></i><i></i><span>GitHub</span></div><div class="pic"><img src="github-deploy.png" width="1544" height="466" alt="The launchpad-hello repo on GitHub, with LaunchPad's orange Deploy button between Add file and Code"><i class="ring" aria-hidden="true"></i></div></div></div><figcaption>A real GitHub repo with LaunchPad turned on. The Deploy button sits next to Code.</figcaption></figure>
+</section>
+
+<style>
+.mid{text-align:center;max-width:660px;margin:0 auto 46px}.mid p{margin-top:16px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.set .card{padding:28px}.set .full{grid-column:1/-1}.set p{margin-top:8px}
+.need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.need .ticks{margin-top:16px}
+@media(max-width:760px){.set,.need{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap sec" id="setup">
+<div class="mid rise"><h2>Set it up on Windows</h2><p>One setup file does most of the work, and you only run it once. The README has the Mac and Linux steps.</p></div>
+<div class="set">
+<div class="card full rise" id="download"><h3>1. Download and unzip</h3><p>Unzip it somewhere you'll keep it.</p><p style="margin-top:20px"><a class="btn go" href="https://github.com/SoujanyAgnihotri/launchpad-deploy/releases/latest/download/launchpad.zip">Get launchpad.zip</a></p></div>
+<div class="card full need rise"><div><h3>2. Double-click Setup.bat</h3><p>Answer its questions as it goes. If Windows warns about an unknown publisher, that's because LaunchPad isn't signed. You can read every file on <a href="https://github.com/SoujanyAgnihotri/launchpad-deploy">GitHub</a> first.</p></div><div><h3>What it does</h3><ul class="ticks"><li>Installs Python and the Azure CLI if you don't have them</li><li>Signs you in to your own Azure account</li><li>Creates a place there for your apps</li><li>Saves your GitHub username</li></ul></div></div>
+<div class="card rise"><h3>3. Add the extension</h3><p>Open your browser's extensions page and turn on Developer mode. Click Load unpacked and choose the extension folder.</p></div>
+<div class="card rise"><h3>4. Deploy a repo</h3><p>Run Start LaunchPad.bat, open your repo on GitHub and click Deploy. It needs a Dockerfile with an EXPOSE line. If the build workflow is missing, LaunchPad fills it in for you to commit.</p></div>
+</div></section>
+
+<style>
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:center}.qs .card{padding:32px 28px}.qs p{margin-top:12px}.qs .key{padding-block:50px;border-color:var(--hot);background:radial-gradient(120% 70% at 50% 110%,#f26a1b55,transparent),#130d0a}.qs .key p{color:#d9cfc8}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}.qs .key{padding-block:32px}}
+</style>
+<section class="wrap sec" id="questions"><div class="mid rise"><h2>Before you download</h2></div>
+<div class="qs">
+<article class="card rise"><h3>Can it deploy any repo?</h3><p>Only public repos from the GitHub account you choose, with one Dockerfile in the main folder. Projects made of several containers aren't supported yet.</p></article>
+<article class="card key rise"><h3>Will it cost me anything?</h3><p>LaunchPad is free. Your apps run on your own Azure account, which has a monthly free allowance.</p><p>Each app is limited to one small copy. Go past the allowance and Azure charges you, or uses your credit.</p></article>
+<article class="card rise"><h3>Why run a server on my computer?</h3><p>It keeps your Azure sign-in out of the extension. It needs to be running when you deploy, but your live apps stay online without it.</p></article>
+</div></section>
+
+<style>
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:400px;background:linear-gradient(115deg,#0a0c0e 35%,#5a2208 75%,#f26a1b);border-color:#6b3315}
+.end>div:first-child{padding:clamp(28px,5vw,64px);align-self:center}.end p{margin:16px 0 26px;color:#d0c8c2}
+.tilt{position:relative;overflow:hidden;min-height:280px}.tilt div{position:absolute;left:8%;top:22%;width:620px;padding:26px 30px;border-radius:18px;border:1px solid #ffffff2b;background:#060b0e;transform:perspective(1100px) rotateY(-16deg) rotateX(9deg) rotate(2deg);box-shadow:0 30px 80px #000a}
+.tilt b{display:block;font-size:26px;font-weight:500;margin-bottom:20px}.tilt span{display:block;padding:15px 0;border-top:1px solid var(--line);color:var(--mute);font:15px 'JetBrains Mono',monospace}.tilt em{font-style:normal!important;display:inline-block;font:600 17px Figtree,sans-serif;color:#1c0a02;background:#f57a2c;padding:12px 24px;border-radius:12px;box-shadow:0 0 34px #f26a1b99;margin-bottom:22px}
+footer{padding:70px 0 34px}footer .g{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:36px}footer h2{font-size:clamp(26px,3vw,36px);margin-top:12px;max-width:14ch}footer h3{font-size:16px;margin-bottom:8px}footer li a{display:inline-block;padding:9px 0;color:var(--mute);text-decoration:none}footer li a:hover{color:var(--ink)}
+.last{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;font-size:15px}
+@media(max-width:760px){.end{grid-template-columns:minmax(0,1fr)}.tilt div{top:4%}footer .g{grid-template-columns:repeat(2,minmax(0,1fr))}footer .g>:first-child{grid-column:1/-1}}
+</style>
+<section class="wrap sec"><div class="card end rise"><div><h2>Put your next repo online</h2><p>Set it up once, then deploy from the repo page.</p><a class="btn go" href="#download">Download LaunchPad</a></div><div class="tilt" aria-hidden="true"><div><b>you / my-first-app</b><em>Open app</em><span>app.py</span><span>Dockerfile</span><span>README.md</span></div></div></div></section>
+</main>
+
+<footer class="wrap"><div class="g"><div><a class="logo" href="#top">LaunchPad</a><h2>A Deploy button for your GitHub repos</h2></div>
+<div><h3>This page</h3><ul><li><a href="#why">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#setup">Set up</a></li><li><a href="#questions">Questions</a></li></ul></div>
+<div><h3>Code</h3><ul><li><a href="https://github.com/SoujanyAgnihotri/launchpad-deploy">LaunchPad</a></li><li><a href="https://github.com/SoujanyAgnihotri/launchpad-hello">Example repo</a></li></ul></div></div>
+<div class="last"><p>LaunchPad</p><p>An independent project, not affiliated with GitHub or Microsoft.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tools=['GitHub Actions','Docker','Azure Container Apps','Chrome','Edge','Brave'];
+const set=tools.map(t=>`<span>${t}</span>`).join('');
+$('run').innerHTML=set+set+`<b style="display:contents" aria-hidden="true">${set+set}</b>`;
+$('day').innerHTML=[0,0,0,35,70,45,0,0,0,0,55,95,80,40,0,0,0,30,60,0,0,0].map(h=>`<i ${h?`style="height:${h}%"`:'class="z"'}></i>`).join('');
+
+// demo deploy
+const btn=$('deploy'),li=[...$('steps').children],note=$('note');let state=0;
+const words=['Click Deploy to see what happens.','Looking for your newest build…','Azure is starting the app…','Almost there…','Your app is live, and this button is now its link. Click it to restart the demo.'];
+const paint=()=>{li.forEach((e,i)=>{e.className=state>i+1?'ok':state===i+1?'now':'';e.lastElementChild.textContent=state>i+1?'Done':''});
+  note.textContent=words[state];btn.textContent=['Deploy','Finding…','Starting…','Starting…','Open app'][state];btn.setAttribute('aria-disabled',state>0&&state<4)};
+const next=()=>{state++;paint();if(state<4)setTimeout(next,1300)};
+btn.onclick=()=>{if(state===0)next();else if(state===4){state=0;paint()}};
+
+// light that follows the cursor
+if(matchMedia('(hover:hover)').matches){const c=$('cursor');addEventListener('pointermove',e=>{c.style.opacity=1;c.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+  const k=e.target.closest?.('.card');if(k){const r=k.getBoundingClientRect();k.style.setProperty('--mx',e.clientX-r.left+'px');k.style.setProperty('--my',e.clientY-r.top+'px')}},{passive:true})}
+
+// scroll: the rocket flies on, the window stands up, sections rise
+if(!still){document.documentElement.classList.add('js');
+  const stage=$('try');let busy=0;const move=()=>{busy=0;const h=innerHeight,y=stage.getBoundingClientRect().top;
+    $('win').style.setProperty('--t',Math.max(0,Math.min(1,(y-h*.25)/(h*.6))));$('orbit').style.setProperty('--a',20+Math.min(scrollY,900)*.05+'deg')};
+  addEventListener('scroll',()=>{if(!busy)busy=requestAnimationFrame(move)},{passive:true});addEventListener('resize',move);move();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.rise').forEach(e=>io.observe(e))}
+}
+</script>
+</body>
+</html>

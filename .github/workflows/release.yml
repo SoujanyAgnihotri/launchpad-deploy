@@ -1,0 +1,30 @@
+# Push a tag such as v1.0.0 and this tests the code, then publishes launchpad.zip.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        working-directory: backend
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet -r requirements.txt pytest
+          /tmp/venv/bin/python -m pytest
+
+      - name: Publish launchpad.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git archive --format=zip --prefix=launchpad/ --output=launchpad.zip HEAD
+          gh release create "$GITHUB_REF_NAME" launchpad.zip --title "LaunchPad $GITHUB_REF_NAME" --generate-notes

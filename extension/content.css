@@ -1,0 +1,51 @@
+#launchpad-root {
+  position: relative;
+  display: inline-flex;
+}
+
+.launchpad-button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #5b3fd6;
+  color: #fff;
+  font: 500 14px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.launchpad-button:hover { background: #4a31b8; }
+.launchpad-button:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 2px; }
+
+#launchpad-root:is([data-status="checking"], [data-status="queued"],
+  [data-status="building"], [data-status="starting"]) .launchpad-button {
+  background: #59636e;
+  cursor: progress;
+}
+#launchpad-root[data-status="live"] .launchpad-button { background: #0b6b57; }
+#launchpad-root:is([data-status="failed"], [data-status="error"]) .launchpad-button {
+  background: #b42318;
+}
+
+.launchpad-note:empty { display: none; }
+.launchpad-note {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 100;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #1f2328;
+  color: #fff;
+  font: 400 12px/1.4 system-ui, sans-serif;
+}
+
+#launchpad-root.launchpad-floating {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+}
+.launchpad-floating .launchpad-note { top: auto; bottom: calc(100% + 6px); }
